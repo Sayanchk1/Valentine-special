@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine Card 💖</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #card {
+      background: #fff;
+      padding: 32px;
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+      max-width: 90%;
+      z-index: 2;
+    }
+
+    #btn-container {
+      position: relative;
+      margin-top: 25px;
+      height: 70px;
+    }
+
+    button {
+      padding: 14px 32px;
+      font-size: 18px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+    }
+
+    #yes-btn {
+      background-color: #ff4081;
+      color: white;
+    }
+
+    #no-btn {
+      background-color: #bdbdbd;
+      color: white;
+      position: absolute;
+      left: 140px;
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 22px;
+      animation: float 4s linear forwards;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.8); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🎵 Romantic music (mobile-safe) -->
+  <audio id="music" muted preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_38c4cfdc5b.mp3?filename=lovely-piano-ambient-11157.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="card">
+    <h1 id="question"></h1>
+
+    <div id="btn-container">
+      <button id="yes-btn">Yes</button>
+      <button id="no-btn">No</button>
+    </div>
+
+    <p id="sub-text">“No” seems a bit shy 😉</p>
+  </div>
+
+  <script>
+    // 🔹 Default name
+    const name =
+      new URLSearchParams(window.location.search).get("name") || "Love";
+
+    const noBtn = document.getElementById("no-btn");
+    const yesBtn = document.getElementById("yes-btn");
+    const question = document.getElementById("question");
+    const subText = document.getElementById("sub-text");
+    const btnContainer = document.getElementById("btn-container");
+    const music = document.getElementById("music");
+
+    question.innerHTML = `${name}, will you be my Valentine? 💖`;
+
+    // 🔑 PRIME AUDIO on first user touch (Chrome mobile requirement)
+    document.addEventListener(
+      "touchstart",
+      () => {
+        music.play().then(() => {
+          music.pause();
+          music.currentTime = 0;
+          music.muted = false;
+        }).catch(() => {});
+      },
+      { once: true }
+    );
+
+    // 😈 Move "No" button
+    function moveNoButton() {
+      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+      noBtn.style.position = "fixed";
+      noBtn.style.left = Math.random() * maxX + "px";
+      noBtn.style.top = Math.random() * maxY + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("touchstart", e => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // 💖 Hearts animation
+    function createHearts() {
+      for (let i = 0; i < 30; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.bottom = "-20px";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 5000);
+      }
+    }
+
+    // ❤️ YES clicked
+    yesBtn.addEventListener("click", () => {
+      question.innerHTML = `YAY! 🎉<br>${name}, see you on the 14th 💕`;
+      btnContainer.style.display = "none";
+      subText.style.display = "none";
+      createHearts();
+
+      // 🎵 Start music
+      music.play();
+    });
+  </script>
+
+</body>
+</html>
